@@ -19,6 +19,7 @@ import {
   ExternalLink,
   Menu,
   X,
+  TrendingUp,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import type { MemberRole, Restaurant } from "@/types/database";
@@ -26,7 +27,8 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
-  { href: "/admin/dashboard", label: "Dashboard & Sales", icon: LayoutDashboard },
+  { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/admin/sales", label: "Sales", icon: TrendingUp },
   { href: "/admin/products", label: "Food & Combos", icon: UtensilsCrossed },
   { href: "/admin/categories", label: "Categories", icon: FolderTree },
   { href: "/admin/orders", label: "Live Orders", icon: ClipboardList },
