@@ -15,10 +15,12 @@ export default function AdminLoginPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [resentMessage, setResentMessage] = useState<string | null>(null);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setResentMessage(null);
     setLoading(true);
     try {
       const supabase = createClient();
@@ -37,6 +39,26 @@ export default function AdminLoginPage() {
       );
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleResendConfirmation = async () => {
+    setError(null);
+    setResentMessage(null);
+    try {
+      const supabase = createClient();
+      const { error: resendErr } = await supabase.auth.resend({
+        type: "signup",
+        email: email.trim(),
+      });
+      if (resendErr) throw resendErr;
+      setResentMessage(
+        "Confirmation email resent. Please check your inbox (and spam folder)."
+      );
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to resend confirmation"
+      );
     }
   };
 
@@ -80,9 +102,26 @@ export default function AdminLoginPage() {
           </div>
 
           {error && (
-            <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700">
-              <AlertCircle className="h-4 w-4 shrink-0" />
-              <span>{error}</span>
+            <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 space-y-2">
+              <div className="flex items-center gap-2">
+                <AlertCircle className="h-4 w-4 shrink-0" />
+                <span>{error}</span>
+              </div>
+              {error.toLowerCase().includes("not confirmed") && email.trim() && (
+                <button
+                  type="button"
+                  onClick={handleResendConfirmation}
+                  className="font-semibold underline hover:text-red-900 cursor-pointer"
+                >
+                  Resend confirmation email
+                </button>
+              )}
+            </div>
+          )}
+
+          {resentMessage && (
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800">
+              {resentMessage}
             </div>
           )}
 

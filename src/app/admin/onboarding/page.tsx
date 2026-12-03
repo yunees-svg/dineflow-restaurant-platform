@@ -46,10 +46,12 @@ export default function AdminOnboardingPage() {
 
       router.push("/admin/dashboard");
       router.refresh();
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to create restaurant"
-      );
+    } catch (err: unknown) {
+      const msg =
+        err && typeof err === "object" && "message" in err
+          ? String((err as { message: unknown }).message)
+          : "Failed to create restaurant";
+      setError(msg);
     } finally {
       setLoading(false);
     }

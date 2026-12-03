@@ -37,7 +37,7 @@ export interface AdminProductRow extends Product {
 export function ProductsManager({
   restaurantId,
   initialProducts,
-  categories,
+  categories: initialCategories,
   modifierGroups,
   currencySymbol,
 }: {
@@ -48,12 +48,15 @@ export function ProductsManager({
   currencySymbol: string;
 }) {
   const [products, setProducts] = useState<AdminProductRow[]>(initialProducts);
+  const [categories, setCategories] = useState<Category[]>(initialCategories);
   const [search, setSearch] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<AdminProductRow | null>(null);
+  const [newCategoryName, setNewCategoryName] = useState("");
+  const [showNewCategoryInput, setShowNewCategoryInput] = useState(false);
 
   const [name, setName] = useState("");
-  const [categoryId, setCategoryId] = useState(categories[0]?.id ?? "");
+  const [categoryId, setCategoryId] = useState(initialCategories[0]?.id ?? "");
   const [basePrice, setBasePrice] = useState("0");
   const [dietaryType, setDietaryType] = useState<DietaryType>("veg");
   const [sku, setSku] = useState("");
@@ -73,10 +76,53 @@ export function ProductsManager({
 
   const categoryMap = new Map(categories.map((c) => [c.id, c.name]));
 
-  const openCreate = () => {
+  const createInlineCategory = async (catName: string): Promise<string | null> => {
+    const trimmed = catName.trim();
+    if (!trimmed) return null;
+    try {
+      const res = await fetch("/api/admin/categories", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: trimmed,
+          display_order: categories.length,
+          is_active: true,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error);
+      setCategories((prev) => [...prev, json.category]);
+      return json.category.id as string;
+    } catch (err) {
+      toast({
+        title: "Could not create category",
+        description: err instanceof Error ? err.message : "Error",
+        type: "error",
+      });
+      return null;
+    }
+  };
+
+  const openCreate = async (presetCombo = false) => {
     setEditing(null);
     setName("");
-    setCategoryId(categories[0]?.id ?? "");
+    setShowNewCategoryInput(false);
+    setNewCategoryName("");
+
+    let targetCategoryId = categories[0]?.id ?? "";
+    if (presetCombo) {
+      const existingCombo = categories.find(
+        (c) => c.name.trim().toLowerCase() === "combos"
+      );
+      if (existingCombo) {
+        targetCategoryId = existingCombo.id;
+      } else {
+        const createdId = await createInlineCategory("Combos");
+        if (createdId) targetCategoryId = createdId;
+      }
+    }
+
+    setCategoryId(targetCategoryId);
     setBasePrice("0");
     setDietaryType("veg");
     setSku("");
@@ -218,22 +264,24 @@ export function ProductsManager({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-stone-900">Products</h1>
+          <h1 className="text-2xl font-bold text-stone-900">
+            Food &amp; Combos
+          </h1>
           <p className="text-sm text-stone-500">
-            Manage dishes, prices, variants, images, and customizations
+            Add food items, rates, photos, and combos to display on the menu
           </p>
         </div>
-        <Button onClick={openCreate} disabled={categories.length === 0}>
-          <Plus className="h-4 w-4" />
-          Add Product
-        </Button>
-      </div>
-
-      {categories.length === 0 && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-          Please create at least one category before adding products.
+        <div className="flex items-center gap-2">
+          <Button variant="outline" onClick={() => openCreate(true)}>
+            <Plus className="h-4 w-4" />
+            Add Combo
+          </Button>
+          <Button onClick={() => openCreate(false)}>
+            <Plus className="h-4 w-4" />
+            Add Food
+          </Button>
         </div>
-      )}
+      </div>
 
       <div className="relative max-w-sm">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
@@ -370,25 +418,61 @@ export function ProductsManager({
               />
             </div>
             <div className="space-y-1.5">
-              <Label>Category *</Label>
-              <select
-                required
-                value={categoryId}
-                onChange={(e) => setCategoryId(e.target.value)}
-                className="flex h-10 w-full rounded-lg border border-stone-300 bg-white px-3 text-sm"
-              >
-                {categories.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
+              <div className="flex items-center justify-between">
+                <Label>Category *</Label>
+                <button
+                  type="button"
+                  onClick={() => setShowNewCategoryInput((s) => !s)}
+                  className="text-xs font-semibold text-amber-700 hover:underline cursor-pointer"
+                >
+                  {showNewCategoryInput ? "Cancel" : "+ New Category"}
+                </button>
+              </div>
+              {showNewCategoryInput ? (
+                <div className="flex gap-2">
+                  <Input
+                    placeholder="e.g., Biryani, Combos"
+                    value={newCategoryName}
+                    onChange={(e) => setNewCategoryName(e.target.value)}
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={async () => {
+                      const createdId = await createInlineCategory(newCategoryName);
+                      if (createdId) {
+                        setCategoryId(createdId);
+                        setNewCategoryName("");
+                        setShowNewCategoryInput(false);
+                      }
+                    }}
+                  >
+                    Add
+                  </Button>
+                </div>
+              ) : (
+                <select
+                  required
+                  value={categoryId}
+                  onChange={(e) => setCategoryId(e.target.value)}
+                  className="flex h-10 w-full rounded-lg border border-stone-300 bg-white px-3 text-sm"
+                >
+                  {categories.length === 0 && (
+                    <option value="">Click + New Category</option>
+                  )}
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              )}
             </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="space-y-1.5">
-              <Label>Base Price ({currencySymbol}) *</Label>
+              <Label>Rate / Price ({currencySymbol}) *</Label>
               <Input
                 type="number"
                 min={0}
@@ -488,102 +572,111 @@ export function ProductsManager({
             />
           </div>
 
-          {/* Variants */}
-          <div className="space-y-2 border-t border-stone-200 pt-3">
-            <div className="flex items-center justify-between">
-              <Label>Variants (e.g., Regular, Large)</Label>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={() =>
-                  setVariants((prev) => [
-                    ...prev,
-                    { name: "", price_delta: 0, is_available: true },
-                  ])
-                }
-              >
-                <Plus className="h-3.5 w-3.5" />
-                Add Variant
-              </Button>
-            </div>
-            {variants.map((v, idx) => (
-              <div key={idx} className="flex items-center gap-2">
-                <Input
-                  placeholder="Variant name (e.g., Large)"
-                  required
-                  value={v.name}
-                  onChange={(e) =>
-                    setVariants((prev) =>
-                      prev.map((item, i) =>
-                        i === idx ? { ...item, name: e.target.value } : item
-                      )
-                    )
-                  }
-                />
-                <Input
-                  type="number"
-                  step="0.01"
-                  placeholder="+Price"
-                  className="w-28"
-                  value={v.price_delta}
-                  onChange={(e) =>
-                    setVariants((prev) =>
-                      prev.map((item, i) =>
-                        i === idx
-                          ? { ...item, price_delta: Number(e.target.value) }
-                          : item
-                      )
-                    )
-                  }
-                />
-                <button
-                  type="button"
-                  onClick={() =>
-                    setVariants((prev) => prev.filter((_, i) => i !== idx))
-                  }
-                  className="text-red-600 p-1 cursor-pointer"
-                  aria-label="Remove variant"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
-              </div>
-            ))}
-          </div>
-
-          {/* Modifier Groups Assignment */}
-          {modifierGroups.length > 0 && (
-            <div className="space-y-2 border-t border-stone-200 pt-3">
-              <Label>Assign Customization Groups</Label>
-              <div className="grid grid-cols-2 gap-2">
-                {modifierGroups.map((grp) => {
-                  const checked = selectedModifierIds.includes(grp.id);
-                  return (
-                    <label
-                      key={grp.id}
-                      className="flex items-center gap-2 rounded-lg border border-stone-200 px-3 py-2 text-xs font-medium cursor-pointer hover:bg-stone-50"
+          {/* Optional Variants & Customizations */}
+          <details className="border-t border-stone-200 pt-3">
+            <summary className="text-xs font-semibold text-stone-600 cursor-pointer select-none">
+              Optional: Variants &amp; Customizations
+            </summary>
+            <div className="mt-3 space-y-4">
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label>Variants (e.g., Half, Full)</Label>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() =>
+                      setVariants((prev) => [
+                        ...prev,
+                        { name: "", price_delta: 0, is_available: true },
+                      ])
+                    }
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    Add Variant
+                  </Button>
+                </div>
+                {variants.map((v, idx) => (
+                  <div key={idx} className="flex items-center gap-2">
+                    <Input
+                      placeholder="Variant name (e.g., Full)"
+                      required
+                      value={v.name}
+                      onChange={(e) =>
+                        setVariants((prev) =>
+                          prev.map((item, i) =>
+                            i === idx ? { ...item, name: e.target.value } : item
+                          )
+                        )
+                      }
+                    />
+                    <Input
+                      type="number"
+                      step="0.01"
+                      placeholder="+Rate"
+                      className="w-28"
+                      value={v.price_delta}
+                      onChange={(e) =>
+                        setVariants((prev) =>
+                          prev.map((item, i) =>
+                            i === idx
+                              ? { ...item, price_delta: Number(e.target.value) }
+                              : item
+                          )
+                        )
+                      }
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setVariants((prev) => prev.filter((_, i) => i !== idx))
+                      }
+                      className="text-red-600 p-1 cursor-pointer"
+                      aria-label="Remove variant"
                     >
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={(e) => {
-                          if (e.target.checked) {
-                            setSelectedModifierIds((prev) => [...prev, grp.id]);
-                          } else {
-                            setSelectedModifierIds((prev) =>
-                              prev.filter((id) => id !== grp.id)
-                            );
-                          }
-                        }}
-                        className="accent-amber-600"
-                      />
-                      <span className="truncate">{grp.name}</span>
-                    </label>
-                  );
-                })}
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                ))}
               </div>
+
+              {modifierGroups.length > 0 && (
+                <div className="space-y-2">
+                  <Label>Assign Customization Groups</Label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {modifierGroups.map((grp) => {
+                      const checked = selectedModifierIds.includes(grp.id);
+                      return (
+                        <label
+                          key={grp.id}
+                          className="flex items-center gap-2 rounded-lg border border-stone-200 px-3 py-2 text-xs font-medium cursor-pointer hover:bg-stone-50"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={(e) => {
+                              if (e.target.checked) {
+                                setSelectedModifierIds((prev) => [
+                                  ...prev,
+                                  grp.id,
+                                ]);
+                              } else {
+                                setSelectedModifierIds((prev) =>
+                                  prev.filter((id) => id !== grp.id)
+                                );
+                              }
+                            }}
+                            className="accent-amber-600"
+                          />
+                          <span className="truncate">{grp.name}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
-          )}
+          </details>
 
           <div className="flex justify-end gap-2 pt-3 border-t border-stone-200">
             <Button

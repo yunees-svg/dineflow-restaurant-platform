@@ -3,7 +3,13 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { ShoppingBag, UtensilsCrossed, QrCode, ChevronLeft } from "lucide-react";
+import {
+  ShoppingBag,
+  UtensilsCrossed,
+  QrCode,
+  ChevronLeft,
+  ShieldCheck,
+} from "lucide-react";
 import { useCart } from "./cart-provider";
 import { formatCurrency, cn } from "@/lib/utils";
 import type { Restaurant, RestaurantSettings } from "@/types/database";
@@ -11,9 +17,11 @@ import type { Restaurant, RestaurantSettings } from "@/types/database";
 export function StorefrontHeader({
   restaurant,
   settings,
+  isRootHome = false,
 }: {
   restaurant: Restaurant;
   settings: RestaurantSettings;
+  isRootHome?: boolean;
 }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -23,7 +31,10 @@ export function StorefrontHeader({
   useEffect(() => {
     const tableParam = searchParams.get("table");
     if (!tableParam) return;
-    if (tableInfo?.tableCode === tableParam || tableInfo?.tableId === tableParam) {
+    if (
+      tableInfo?.tableCode === tableParam ||
+      tableInfo?.tableId === tableParam
+    ) {
       return;
     }
 
@@ -48,7 +59,7 @@ export function StorefrontHeader({
   }, [searchParams, restaurant.id, tableInfo, setTableInfo]);
 
   const base = `/${restaurant.slug}`;
-  const isHome = pathname === base;
+  const isHome = isRootHome || pathname === base;
 
   return (
     <header className="sticky top-0 z-40 border-b border-stone-200 bg-white/95 backdrop-blur-md">
@@ -56,14 +67,17 @@ export function StorefrontHeader({
         <div className="flex items-center gap-3 min-w-0">
           {!isHome && (
             <Link
-              href={base}
+              href={isRootHome ? "/" : base}
               className="rounded-lg p-1.5 text-stone-500 hover:bg-stone-100 hover:text-stone-900"
-              aria-label="Back to restaurant home"
+              aria-label="Back to menu"
             >
               <ChevronLeft className="h-5 w-5" />
             </Link>
           )}
-          <Link href={base} className="flex items-center gap-2.5 min-w-0">
+          <Link
+            href={isRootHome ? "/" : base}
+            className="flex items-center gap-2.5 min-w-0"
+          >
             {restaurant.logo_url ? (
               <img
                 src={restaurant.logo_url}
@@ -99,18 +113,7 @@ export function StorefrontHeader({
           </Link>
         </div>
 
-        <nav className="flex items-center gap-2 sm:gap-4 shrink-0">
-          <Link
-            href={`${base}/menu`}
-            className={cn(
-              "text-sm font-medium px-3 py-2 rounded-lg transition-colors",
-              pathname === `${base}/menu`
-                ? "bg-stone-100 text-stone-900"
-                : "text-stone-600 hover:text-stone-900 hover:bg-stone-50"
-            )}
-          >
-            Menu
-          </Link>
+        <nav className="flex items-center gap-2 sm:gap-3 shrink-0">
           <Link
             href={`${base}/cart`}
             className="inline-flex items-center gap-2 rounded-xl bg-amber-600 px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-amber-700 transition-colors"
@@ -122,6 +125,14 @@ export function StorefrontHeader({
                 {formatCurrency(subtotal, settings?.currency_symbol || "₹")}
               </span>
             )}
+          </Link>
+
+          <Link
+            href="/admin/dashboard"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm font-semibold text-stone-800 hover:bg-stone-100 transition-colors"
+          >
+            <ShieldCheck className="h-4 w-4 text-amber-600" />
+            <span>Admin</span>
           </Link>
         </nav>
       </div>

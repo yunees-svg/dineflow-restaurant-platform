@@ -26,16 +26,16 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
-  { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/admin/dashboard", label: "Dashboard & Sales", icon: LayoutDashboard },
+  { href: "/admin/products", label: "Food & Combos", icon: UtensilsCrossed },
+  { href: "/admin/categories", label: "Categories", icon: FolderTree },
   { href: "/admin/orders", label: "Live Orders", icon: ClipboardList },
   { href: "/admin/kitchen", label: "Kitchen Display", icon: ChefHat },
-  { href: "/admin/categories", label: "Categories", icon: FolderTree },
-  { href: "/admin/products", label: "Products", icon: UtensilsCrossed },
-  { href: "/admin/customizations", label: "Customizations", icon: Sliders },
   { href: "/admin/tables", label: "Tables & QR", icon: QrCode },
   { href: "/admin/payments", label: "Payments", icon: CreditCard },
   { href: "/admin/invoices", label: "Invoices", icon: FileText },
   { href: "/admin/reports", label: "Reports", icon: BarChart3 },
+  { href: "/admin/customizations", label: "Customizations", icon: Sliders },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 
@@ -115,11 +115,10 @@ export function AdminShell({
 
       <div className="p-3 border-t border-stone-200 space-y-2">
         <Link
-          href={`/${restaurant.slug}`}
-          target="_blank"
+          href="/"
           className="flex items-center justify-between rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-100"
         >
-          <span>View Storefront</span>
+          <span>View Food Menu</span>
           <ExternalLink className="h-3.5 w-3.5" />
         </Link>
         {userEmail && (
