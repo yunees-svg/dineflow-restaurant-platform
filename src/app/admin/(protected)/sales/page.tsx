@@ -19,13 +19,13 @@ export default async function AdminSalesPage() {
   const [{ data: orders }, { data: orderItems }] = await Promise.all([
     supabase
       .from("orders")
-      .select("*")
+      .select("id, status, grand_total, created_at")
       .eq("restaurant_id", ctx.restaurant.id)
       .gte("created_at", since)
       .order("created_at", { ascending: false }),
     supabase
       .from("order_items")
-      .select("*")
+      .select("order_id, product_name_snapshot, quantity, line_total")
       .eq("restaurant_id", ctx.restaurant.id)
       .gte("created_at", since),
   ]);
