@@ -96,7 +96,7 @@ export default async function HomePage({
 
   return (
     <CartProvider restaurantSlug={restaurant.slug}>
-      <div className="min-h-screen flex flex-col bg-stone-50">
+      <div className="min-h-screen flex flex-col bg-[#FAF7F2]">
         <Suspense
           fallback={<div className="h-16 border-b border-stone-200 bg-white" />}
         >
@@ -107,35 +107,70 @@ export default async function HomePage({
           />
         </Suspense>
 
-        {/* Compact Restaurant Banner */}
-        <section className="bg-white border-b border-stone-200">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2.5">
-                <h1 className="text-2xl font-bold text-stone-900">
-                  {restaurant.name}
-                </h1>
-                <Badge variant={restaurant.is_open ? "success" : "destructive"}>
-                  {restaurant.is_open ? "Open" : "Closed"}
-                </Badge>
+        {/* Deep Pine Restaurant Hero Banner */}
+        <section className="relative overflow-hidden bg-[#101E18] text-white">
+          {restaurant.cover_image_url && (
+            <img
+              src={restaurant.cover_image_url}
+              alt={restaurant.name}
+              className="absolute inset-0 h-full w-full object-cover opacity-35"
+            />
+          )}
+          <div className="relative mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+            <div className="space-y-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
+                    restaurant.is_open
+                      ? "bg-emerald-500/20 text-emerald-200 border border-emerald-400/30"
+                      : "bg-red-500/20 text-red-200 border border-red-400/30"
+                  }`}
+                >
+                  <span
+                    className={`h-2 w-2 rounded-full ${
+                      restaurant.is_open ? "bg-emerald-400 animate-pulse" : "bg-red-400"
+                    }`}
+                  />
+                  {restaurant.is_open ? "Open for Orders" : "Currently Closed"}
+                </span>
+                {settings?.dine_in_enabled && (
+                  <Badge variant="outline" className="border-white/20 text-stone-200 bg-white/10">
+                    Dine-in
+                  </Badge>
+                )}
+                {settings?.takeaway_enabled && (
+                  <Badge variant="outline" className="border-white/20 text-stone-200 bg-white/10">
+                    Takeaway
+                  </Badge>
+                )}
+                {settings?.delivery_enabled && (
+                  <Badge variant="outline" className="border-white/20 text-stone-200 bg-white/10">
+                    Delivery
+                  </Badge>
+                )}
               </div>
+
+              <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+                {restaurant.name}
+              </h1>
               {restaurant.description && (
-                <p className="mt-1 text-sm text-stone-600">
+                <p className="text-sm sm:text-base text-stone-200 max-w-2xl leading-relaxed">
                   {restaurant.description}
                 </p>
               )}
-              <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-stone-500">
+
+              <div className="pt-1 flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-stone-300">
                 {(restaurant.address_line1 || restaurant.city) && (
-                  <span className="inline-flex items-center gap-1">
-                    <MapPin className="h-3.5 w-3.5 text-amber-600" />
+                  <span className="inline-flex items-center gap-1.5">
+                    <MapPin className="h-3.5 w-3.5 text-amber-400" />
                     {[restaurant.address_line1, restaurant.city]
                       .filter(Boolean)
                       .join(", ")}
                   </span>
                 )}
                 {restaurant.phone && (
-                  <span className="inline-flex items-center gap-1">
-                    <Phone className="h-3.5 w-3.5 text-amber-600" />
+                  <span className="inline-flex items-center gap-1.5">
+                    <Phone className="h-3.5 w-3.5 text-amber-400" />
                     {restaurant.phone}
                   </span>
                 )}

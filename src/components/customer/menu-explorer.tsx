@@ -101,25 +101,25 @@ export function MenuExplorer({
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6 py-6 pb-28">
       {/* Search & Dietary Filters */}
-      <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+      <div className="rounded-2xl border border-stone-200/80 bg-white p-3.5 shadow-2xs flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
           <Input
             type="search"
-            placeholder="Search dishes, ingredients..."
+            placeholder="Search biryani, combos, drinks..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9"
+            className="pl-10 bg-stone-50 border-stone-200 rounded-xl"
           />
         </div>
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
           <SlidersHorizontal className="h-4 w-4 text-stone-400 shrink-0 mr-1" />
           {(
             [
-              { key: "all", label: "All" },
-              { key: "veg", label: "Veg" },
-              { key: "non_veg", label: "Non-Veg" },
-              { key: "vegan", label: "Vegan" },
+              { key: "all", label: "All", dot: "" },
+              { key: "veg", label: "Veg", dot: "bg-emerald-600" },
+              { key: "non_veg", label: "Non-Veg", dot: "bg-red-600" },
+              { key: "vegan", label: "Vegan", dot: "bg-emerald-700" },
             ] as const
           ).map((f) => (
             <button
@@ -127,12 +127,13 @@ export function MenuExplorer({
               type="button"
               onClick={() => setDietaryFilter(f.key)}
               className={cn(
-                "px-3 py-1.5 rounded-full text-xs font-medium border transition-colors whitespace-nowrap cursor-pointer",
+                "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all whitespace-nowrap cursor-pointer",
                 dietaryFilter === f.key
-                  ? "bg-stone-900 text-white border-stone-900"
-                  : "bg-white text-stone-700 border-stone-200 hover:bg-stone-100"
+                  ? "bg-stone-900 text-white border-stone-900 shadow-xs"
+                  : "bg-stone-50 text-stone-700 border-stone-200 hover:bg-stone-100"
               )}
             >
+              {f.dot && <span className={`h-2 w-2 rounded-full ${f.dot}`} />}
               {f.label}
             </button>
           ))}
@@ -140,18 +141,18 @@ export function MenuExplorer({
       </div>
 
       {/* Horizontal Category Navigation */}
-      <div className="mt-5 flex items-center gap-2 overflow-x-auto pb-2 border-b border-stone-200">
+      <div className="mt-5 flex items-center gap-2 overflow-x-auto no-scrollbar pb-2">
         <button
           type="button"
           onClick={() => setSelectedCategory("all")}
           className={cn(
-            "px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors cursor-pointer",
+            "px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all cursor-pointer",
             selectedCategory === "all"
-              ? "bg-amber-600 text-white shadow-xs"
-              : "bg-white text-stone-700 border border-stone-200 hover:bg-stone-100"
+              ? "bg-[#D94E14] text-white shadow-xs"
+              : "bg-white text-stone-700 border border-stone-200 hover:border-[#FF6B1A]/50 hover:bg-[#FFF0E6]/40"
           )}
         >
-          All Categories ({products.length})
+          All Dishes ({products.length})
         </button>
         {categories.map((cat) => (
           <button
@@ -159,10 +160,10 @@ export function MenuExplorer({
             type="button"
             onClick={() => setSelectedCategory(cat.id)}
             className={cn(
-              "px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors cursor-pointer",
+              "px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all cursor-pointer",
               selectedCategory === cat.id
-                ? "bg-amber-600 text-white shadow-xs"
-                : "bg-white text-stone-700 border border-stone-200 hover:bg-stone-100"
+                ? "bg-[#D94E14] text-white shadow-xs"
+                : "bg-white text-stone-700 border border-stone-200 hover:border-[#FF6B1A]/50 hover:bg-[#FFF0E6]/40"
             )}
           >
             {cat.name}
@@ -194,70 +195,68 @@ export function MenuExplorer({
             return (
               <div
                 key={product.id}
-                className="rounded-2xl border border-stone-200 bg-white overflow-hidden shadow-xs hover:shadow-md transition-shadow flex flex-col"
+                className="group rounded-2xl border border-stone-200/90 bg-white overflow-hidden shadow-2xs hover:shadow-lg hover:border-amber-200 transition-all duration-200 flex flex-col"
               >
                 <Link
                   href={`/${restaurant.slug}/product/${product.id}`}
-                  className="block h-44 bg-stone-100 relative overflow-hidden"
+                  className="block h-48 bg-stone-100 relative overflow-hidden"
                 >
                   {imgUrl ? (
                     <img
                       src={imgUrl}
                       alt={product.name}
                       className={cn(
-                        "h-full w-full object-cover transition-transform duration-300 hover:scale-105",
+                        "h-full w-full object-cover transition-transform duration-300 group-hover:scale-105",
                         !product.is_available && "grayscale opacity-60"
                       )}
                     />
                   ) : (
-                    <div className="h-full w-full flex items-center justify-center bg-stone-100 text-stone-300">
+                    <div className="h-full w-full flex items-center justify-center bg-gradient-to-br from-amber-50/80 to-stone-100 text-amber-300">
                       <UtensilsCrossed className="h-10 w-10" />
                     </div>
                   )}
+                  {product.is_featured && (
+                    <span className="absolute top-3 left-3 rounded-full bg-amber-600 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white shadow-xs">
+                      Bestseller
+                    </span>
+                  )}
                   {!product.is_available && (
-                    <span className="absolute inset-0 flex items-center justify-center bg-black/40">
+                    <span className="absolute inset-0 flex items-center justify-center bg-black/45">
                       <Badge variant="destructive">Unavailable</Badge>
                     </span>
                   )}
                 </Link>
 
                 <div className="p-4 flex-1 flex flex-col">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <DietaryBadge type={product.dietary_type} />
-                      {product.category && (
-                        <span className="text-[11px] font-medium text-stone-500 uppercase tracking-wider">
-                          {product.category.name}
-                        </span>
-                      )}
-                    </div>
-                    {product.is_featured && (
-                      <Badge variant="warning" className="text-[10px]">
-                        Bestseller
-                      </Badge>
+                  <div className="flex items-center gap-2">
+                    <DietaryBadge type={product.dietary_type} />
+                    {product.category && (
+                      <span className="text-[11px] font-semibold text-amber-700 uppercase tracking-wider">
+                        {product.category.name}
+                      </span>
                     )}
                   </div>
 
                   <Link
                     href={`/${restaurant.slug}/product/${product.id}`}
-                    className="mt-2 font-bold text-stone-900 hover:text-amber-700 line-clamp-1"
+                    className="mt-2 font-bold text-base text-stone-900 group-hover:text-amber-700 transition-colors line-clamp-1"
                   >
                     {product.name}
                   </Link>
 
                   {product.description && (
-                    <p className="mt-1 text-xs text-stone-600 line-clamp-2 flex-1">
+                    <p className="mt-1 text-xs text-stone-500 line-clamp-2 flex-1 leading-relaxed">
                       {product.description}
                     </p>
                   )}
 
                   <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
                     <div>
-                      <span className="text-base font-bold text-stone-900">
+                      <span className="text-lg font-extrabold text-stone-900">
                         {formatCurrency(product.base_price, currency)}
                       </span>
                       {hasCustomization && (
-                        <p className="text-[11px] text-stone-500">
+                        <p className="text-[10px] font-medium text-stone-400">
                           Customizable
                         </p>
                       )}
@@ -266,6 +265,7 @@ export function MenuExplorer({
                       size="sm"
                       disabled={!product.is_available || !restaurant.is_open}
                       onClick={() => handleQuickAddOrCustomize(product)}
+                      className="rounded-xl px-4"
                     >
                       <Plus className="h-4 w-4" />
                       {hasCustomization ? "Customize" : "Add"}

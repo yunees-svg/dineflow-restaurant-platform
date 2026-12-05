@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { NextResponse } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -16,21 +17,20 @@ export interface AdminContext {
   settings: RestaurantSettings;
 }
 
-export async function getAdminContext(
-  allowedRoles?: MemberRole[]
-): Promise<AdminContext> {
+const loadBaseAdminContext = cache(async (): Promise<AdminContext> => {
   const supabase = await createServerSupabaseClient();
   const {
-    data: { user },
-  } = await supabase.auth.getUser();
+    data: { session },
+  } = await supabase.auth.getSession();
 
+  const user = session?.user;
   if (!user) {
     redirect("/admin/login");
   }
 
   const { data: memberships, error } = await supabase
     .from("restaurant_members")
-    .select("*, restaurants(*)")
+    .select("*, restaurants(*, restaurant_settings(*))")
     .eq("user_id", user.id)
     .eq("is_active", true)
     .limit(1);
@@ -40,18 +40,13 @@ export async function getAdminContext(
   }
 
   const membership = memberships[0] as RestaurantMember & {
-    restaurants: Restaurant;
+    restaurants: Restaurant & {
+      restaurant_settings: RestaurantSettings | RestaurantSettings[];
+    };
   };
 
-  if (allowedRoles && !allowedRoles.includes(membership.role)) {
-    redirect("/admin/dashboard?error=forbidden");
-  }
-
-  const { data: settings } = await supabase
-    .from("restaurant_settings")
-    .select("*")
-    .eq("restaurant_id", membership.restaurant_id)
-    .single();
+  const rawSettings = membership.restaurants.restaurant_settings;
+  const settings = Array.isArray(rawSettings) ? rawSettings[0] : rawSettings;
 
   return {
     userId: user.id,
@@ -60,6 +55,18 @@ export async function getAdminContext(
     restaurant: membership.restaurants,
     settings: settings as RestaurantSettings,
   };
+});
+
+export async function getAdminContext(
+  allowedRoles?: MemberRole[]
+): Promise<AdminContext> {
+  const ctx = await loadBaseAdminContext();
+
+  if (allowedRoles && !allowedRoles.includes(ctx.member.role)) {
+    redirect("/admin/dashboard?error=forbidden");
+  }
+
+  return ctx;
 }
 
 export async function requireApiAuth(allowedRoles?: MemberRole[]): Promise<

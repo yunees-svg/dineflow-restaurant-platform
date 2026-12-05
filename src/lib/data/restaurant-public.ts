@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import type {
   Category,
@@ -19,7 +20,7 @@ export interface PublicRestaurantData {
   products: ProductWithDetails[];
 }
 
-export async function getPublicRestaurantBySlug(
+export const getPublicRestaurantBySlug = cache(async function getPublicRestaurantBySlug(
   slug: string
 ): Promise<PublicRestaurantData | null> {
   const supabase = await createServerSupabaseClient();
@@ -151,7 +152,7 @@ export async function getPublicRestaurantBySlug(
     categories: (categories ?? []) as Category[],
     products: enrichedProducts,
   };
-}
+});
 
 export async function verifyPublicTable(
   restaurantId: string,

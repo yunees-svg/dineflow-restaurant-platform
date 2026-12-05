@@ -206,72 +206,74 @@ export function SalesOverview({
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-xs font-medium text-stone-500 flex items-center justify-between">
+        <div className="rounded-2xl bg-[#101E18] text-white p-5 flex flex-col justify-between min-h-[124px]">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-stone-300">
               Total Revenue
-              <IndianRupee className="h-4 w-4 text-amber-600" />
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-xl font-bold text-stone-900">
-              {formatCurrency(metrics.revenue, currencySymbol)}
-            </p>
-          </CardContent>
-        </Card>
+            </span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-400">
+              <IndianRupee className="h-4 w-4" />
+            </span>
+          </div>
+          <p className="text-2xl font-extrabold tracking-tight mt-3">
+            {formatCurrency(metrics.revenue, currencySymbol)}
+          </p>
+        </div>
 
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-xs font-medium text-stone-500 flex items-center justify-between">
+        <Card className="p-5 flex flex-col justify-between min-h-[124px]">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-stone-500">
               Avg Order Value
-              <TrendingUp className="h-4 w-4 text-sky-600" />
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-xl font-bold text-stone-900">
-              {formatCurrency(metrics.avgOrderValue, currencySymbol)}
-            </p>
-          </CardContent>
+            </span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FFF0E6] text-[#D94E14]">
+              <TrendingUp className="h-4 w-4" />
+            </span>
+          </div>
+          <p className="text-2xl font-extrabold text-[#101E18] mt-3">
+            {formatCurrency(metrics.avgOrderValue, currencySymbol)}
+          </p>
         </Card>
 
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-xs font-medium text-stone-500 flex items-center justify-between">
+        <Card className="p-5 flex flex-col justify-between min-h-[124px]">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-stone-500">
               Total Orders
-              <ShoppingBag className="h-4 w-4 text-stone-500" />
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-xl font-bold text-stone-900">{metrics.total}</p>
-          </CardContent>
+            </span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FFF0E6] text-[#D94E14]">
+              <ShoppingBag className="h-4 w-4" />
+            </span>
+          </div>
+          <p className="text-2xl font-extrabold text-[#101E18] mt-3">
+            {metrics.total}
+          </p>
         </Card>
 
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-xs font-medium text-stone-500 flex items-center justify-between">
+        <Card className="p-5 flex flex-col justify-between min-h-[124px]">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-stone-500">
               Completed
-              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-xl font-bold text-stone-900">
-              {metrics.completed}
-            </p>
-          </CardContent>
+            </span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FFF0E6] text-[#D94E14]">
+              <CheckCircle2 className="h-4 w-4" />
+            </span>
+          </div>
+          <p className="text-2xl font-extrabold text-[#101E18] mt-3">
+            {metrics.completed}
+          </p>
         </Card>
 
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-xs font-medium text-stone-500 flex items-center justify-between">
+        <Card className="p-5 flex flex-col justify-between min-h-[124px]">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-stone-500">
               Cancelled
-              <XCircle className="h-4 w-4 text-red-500" />
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-xl font-bold text-stone-900">
-              {metrics.cancelled}
-            </p>
-          </CardContent>
+            </span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-50 text-red-600">
+              <XCircle className="h-4 w-4" />
+            </span>
+          </div>
+          <p className="text-2xl font-extrabold text-[#101E18] mt-3">
+            {metrics.cancelled}
+          </p>
         </Card>
       </div>
 

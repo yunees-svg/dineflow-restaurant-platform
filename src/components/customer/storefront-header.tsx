@@ -116,12 +116,12 @@ export function StorefrontHeader({
         <nav className="flex items-center gap-2 sm:gap-3 shrink-0">
           <Link
             href={`${base}/cart`}
-            className="inline-flex items-center gap-2 rounded-xl bg-amber-600 px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-amber-700 transition-colors"
+            className="inline-flex items-center gap-2 rounded-full bg-[#D94E14] px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-[#C2410C] transition-colors"
           >
             <ShoppingBag className="h-4 w-4" />
             <span>{itemCount}</span>
             {itemCount > 0 && (
-              <span className="hidden sm:inline border-l border-amber-500 pl-2">
+              <span className="hidden sm:inline border-l border-white/30 pl-2">
                 {formatCurrency(subtotal, settings?.currency_symbol || "₹")}
               </span>
             )}
@@ -129,9 +129,9 @@ export function StorefrontHeader({
 
           <Link
             href="/admin/dashboard"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm font-semibold text-stone-800 hover:bg-stone-100 transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-white px-4 py-2 text-sm font-semibold text-[#101E18] hover:bg-stone-50 transition-colors"
           >
-            <ShieldCheck className="h-4 w-4 text-amber-600" />
+            <ShieldCheck className="h-4 w-4 text-[#D94E14]" />
             <span>Admin</span>
           </Link>
         </nav>
